@@ -112,12 +112,14 @@ COLUMNS = {
         "barcode": "barcode", "category": "naziv grupe artikala",
     },
     "ktc": {
-        "name": "naziv proizvoda", "code": "šifra proizvoda", "brand": "marka proizvoda",
+        # Od 27.11.2026. (datoteke "95970838122_...-roba-1-<datum>-<vrijeme>.csv") nema stupca
+        # akcijske cijene, najniže cijene u 30 dana ni kategorije. Akcija je tekst "Posebni oblik
+        # prodaje" iza MPC-a ("0.69 Posebni oblik prodaje", vidi SALE_SUFFIX), a MPC je tad
+        # akcijska cijena. Za usporedbu je bazna cijena (= sidrena cijena iz starog formata).
+        "name": "naziv proizvoda", "code": "šifra robe", "brand": "marka robe",
         "qty": "neto količina", "unit": "jedinica mjere", "price": "maloprodajna cijena",
-        "unit_price": "cijena za jedinicu mjere",
-        "special": "mpc za vrijeme posebnog oblika prodaje",
-        "low30": "najniža cijena u posljednjih 30 dana",
-        "barcode": "barkod", "category": "kategorija",
+        "unit_price": "cijena za jedinicu mjere", "special": None, "low30": None,
+        "barcode": "barkod", "category": None, "anchor": "bazna cijena",
     },
     "eurospin": {
         "name": "naziv_proizvoda", "code": "šifra_proizvoda", "brand": "marka_proizvoda",
@@ -312,12 +314,14 @@ KTC = "https://www.ktc.hr"
 
 def fetch_ktc(store):
     """Stranica po poslovnici nabraja CSV-ove zadnjih tjedana; datum je u imenu datoteke.
-    Za isti dan zna biti više objava ("...-1-", "...-2-") - uzima se zadnja."""
+    Za isti dan zna biti više objava ("...-1-", "...-2-") - uzima se zadnja.
+    Od 27.11.2026. svaki dan su dvije datoteke, "-roba-" i "-usluge-" (akontacije i slično);
+    usluge nisu cjenik i preskaču se."""
     page_html = get(f"{KTC}/cjenici?poslovnica=" + urllib.parse.quote(store["ktc_branch"])).decode("utf-8", "replace")
     files = {}
     for href in set(re.findall(r'href="(/ktcftp/[^"]+\.csv)"', page_html)):
         m = re.search(r"-(\d{4})(\d{2})(\d{2})-\d+\.csv$", href)
-        if m:
+        if m and "-usluge-" not in href:
             files.setdefault(dt.date(int(m[1]), int(m[2]), int(m[3])), []).append(html.unescape(href))
     for d in days():
         for href in sorted(files.get(d, []), reverse=True):
@@ -332,7 +336,10 @@ def fetch_ktc(store):
     raise NotAvailable("KTC: nema cjenika s artiklima za zadnjih %d dana" % DAYS_BACK)
 
 
-EUROSPIN = "https://www.eurospin.hr/wp-content/themes/eurospin/documenti-prezzi"
+# Od 3.12.2026. eurospin.hr preusmjerava na eurospin.com (stara putanja vraća 404). Popis je na
+# https://www.eurospin.com/hr-hr/cjenik/, isti naziv ZIP-a; 3.12. te datoteke vraćaju 404 i u
+# pregledniku (kvar na Eurospinovoj strani).
+EUROSPIN = "https://www.eurospin.com/content/dam/eurospin/croatia/price-lists"
 
 
 def fetch_eurospin(store):
@@ -394,7 +401,11 @@ def decode(raw: bytes) -> str:
 
 
 def num(s):
-    s = (s or "").strip().replace(",", ".")
+    s = (s or "").strip()
+    if "," in s and "." in s:
+        # separator tisućica: "1,099.00" (KTC od 27.11.2026.) ili "1.099,00"
+        s = s.replace(",", "") if s.rfind(".") > s.rfind(",") else s.replace(".", "")
+    s = s.replace(",", ".")
     try:
         return round(float(s), 4)
     except ValueError:
@@ -453,6 +464,9 @@ def lidl_units(qty: str, unit: str):
     return (f"{fmt_num(amount)} {qty_unit}" if qty_unit and amount else ""), label
 
 
+SALE_SUFFIX = "posebni oblik prodaje"
+
+
 def parse(raw: bytes, chain: str):
     text = decode(raw)
     first = text.split("\n", 1)[0]
@@ -492,10 +506,13 @@ def parse(raw: bytes, chain: str):
             qty = clean_qty(qty_raw, unit)
             # bez stupca neto količine (Plodine) pakiranje se čita iz imena
             unit_lbl = unit_label(qty_raw if cols["qty"] else val(row, "name"), unit, chain)
+        price_txt, on_sale = val(row, "price"), val(row, "sale_flag").upper() == "DA"
+        if price_txt.lower().endswith(SALE_SUFFIX):   # KTC: "0.69 Posebni oblik prodaje"
+            price_txt, on_sale = price_txt[:-len(SALE_SUFFIX)], True
         # Eurospin upisuje 0 kad proizvod nije na akciji
-        price, special = num(val(row, "price")), num(val(row, "special")) or None
-        if val(row, "sale_flag").upper() == "DA":
-            price, special = None, price   # Plodine i Konzum: MPC je akcijska cijena
+        price, special = num(price_txt), num(val(row, "special")) or None
+        if on_sale:
+            price, special = None, price   # Plodine, Konzum i KTC: MPC je akcijska cijena
         items.append({
             "code": code,
             "name": re.sub(r"\s+", " ", val(row, "name")),
@@ -507,7 +524,7 @@ def parse(raw: bytes, chain: str):
             "special": special,
             "low30": num(val(row, "low30")),
             "anchor": num(val(row, "anchor")),
-            "barcode": val(row, "barcode").lstrip("0") or "",
+            "barcode": val(row, "barcode").strip("'").lstrip("0") or "",   # KTC: '3858...'
             "category": val(row, "category").strip().capitalize(),
         })
     return items
@@ -574,8 +591,9 @@ def build_sale(out_dir: Path):
             info["note"] = ZABAC_NOTE
             sale = [it for it in items if it["price"]]
         else:
-            # Lidl, Plodine i Spar ostave MPC prazan kad je proizvod na akciji, KTC upiše 0 -
-            # akcija se prepoznaje po popunjenoj akcijskoj cijeni, ne po usporedbi s MPC-om
+            # Lidl ostavi MPC prazan kad je proizvod na akciji, a Plodine, Konzum, Spar i KTC
+            # tad u MPC upišu akcijsku cijenu (parse() je premjesti u special) - akcija se
+            # prepoznaje po popunjenoj akcijskoj cijeni, ne po usporedbi s MPC-om
             sale = [{**it, "price": it["price"] or None} for it in items if it["special"]]
         info["sale"] = len(sale)
         rows += [[i] + [it[f] for f in SALE_FIELDS[1:]] for it in sale]

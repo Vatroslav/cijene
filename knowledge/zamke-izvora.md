@@ -1,12 +1,15 @@
 ---
 verified:
   - by: claude/opus-5.5
+    at: 2026-12-03T09:19:00+01:00
+    how: ktc.hr/cjenici za PJ-41, PJ-73 i PJ-8B (prvi novi CSV 27.11., zadnji stari 26.11., uz roba i usluge datoteku); python scripts/fetch.py nakon popravka (5/5 glavna, 7/9 akcije - pala oba Eurospina); eurospin.hr 301 na eurospin.com, ZIP-ovi s eurospin.com/hr-hr/cjenik/ vraćaju 404 i curlom i fetchom u pregledniku; run 47062500961 (provjera pala na KTC Sisak).
+  - by: claude/opus-5.5
     at: 2026-11-26T21:35:00+01:00
     how: konzum.hr/cjenici?date=2026-11-26 stranica 1 - linkovi izravno na d2depcln7eup0h.cloudfront.net, nijedan /cjenici/download; python scripts/fetch.py nakon popravka (5/5 glavna, 9/9 akcije); Konzum 0208 cjenik 26.11. 34248 artikala, svi s cijenom, 4305 na akciji; run 45890341154 (provjera pala na Konzum).
   - by: claude/opus-5.5
     at: 2026-11-25T19:12:00+01:00
     how: python scripts/fetch.py nakon popravka Spara i Plodina (5/5 glavna, 9/9 akcije); Spar CSV 87076 i Interspar 8728 od 25.11. (stupac akcije DA/NE, 2258 i 5511 DA, svi s popunjenim MPC-om); Plodine ZIP 25.11. prodavaonica 140 (bazna cijena = sidrena cijena iz ZIP-a 22.11. na svih 38780 zajedničkih šifri; ZIP 23.11. još sa sidrenom); run 45665214312 (provjera pala na Plodine). Konzum, Lidl, Žabac, KTC i Eurospin prolaze 25.11.
-stale_after: 2026-12-02T00:00:00+01:00
+stale_after: 2026-12-10T00:00:00+01:00
 ---
 
 # Zamke izvora cjenika
@@ -71,17 +74,34 @@ mogu još dorađivati format.
 
 ## Stranica s akcijama (Sisak i Velika Gorica)
 
-- **Akcija se ne prepoznaje usporedbom cijena.** Lidl i Spar ostave MPC prazan kad je proizvod
-  na akciji, KTC upiše 0 - akcijska cijena je tad jedina cijena u retku. Proizvod je na akciji
-  kad je popunjen stupac akcijske cijene, a za usporedbu služi najniža cijena u 30 dana.
+- **Akcija se ne prepoznaje usporedbom cijena.** Lidl ostavi MPC prazan kad je proizvod na
+  akciji - akcijska cijena je tad jedina cijena u retku. Proizvod je na akciji kad je popunjen
+  stupac akcijske cijene ili oznaka akcije (Plodine, Konzum, Spar, KTC), a za usporedbu služi
+  najniža cijena u 30 dana ili, gdje je nema, bazna (sidrena) cijena.
 - **KTC:** stranica po poslovnici (`/cjenici?poslovnica=RC SISAK PJ-41`), datum je u imenu CSV-a,
   za isti dan zna biti više objava. Poslovnica u Velikoj Gorici (PJ-8B) objavljuje samo datoteke
   sa samim zaglavljem (zadnja 2.10.), a druga (PJ-83) nijednu - zato se preskaču datoteke bez
   redaka, a KTC Velika Gorica u `fetch.py` ne diže uzbunu kad ne prođe (`"alarm": False`).
   18.11. PJ-8B prvi put ima artikle (1113); jedan dan još nije razlog za vraćanje uzbune. Kad nema
   akcije, KTC u stupac akcijske cijene upiše `0.00`; od 29.9. sisačke poslovnice nemaju nijednu akciju.
+  **Od 27.11.2026. novi format** (zadnji stari CSV 26.11.; parser je pao tek u runovima 2.12. i
+  3.12., drugi je srušio `provjera`). Ime je `95970838122_TRGOVINA-...-PJ73-roba-1-20261203-071002.csv`,
+  a uz svaki dan ide i `-usluge-` datoteka (akontacije, 2 retka) koja nije cjenik - preskače se.
+  Zaglavlje: naziv proizvoda, šifra robe, marka robe, neto količina, jedinica mjere,
+  maloprodajna cijena, cijena za jedinicu mjere, barkod, EAN barkod, bazna cijena. Nema akcijske
+  cijene, najniže u 30 dana ni kategorije. Akcija je tekst iza MPC-a (`0.69 Posebni oblik
+  prodaje`), a MPC je tad akcijska cijena; bazna cijena = sidrena iz starog formata (isti
+  artikl 26.11. i 3.12. 2,39). Cijene iznad 1000 imaju zarez tisućica (`1,099.00`), barkod je
+  u apostrofima (`'3870547043238`). 3.12.: PJ-73 10868 artikala, 2003 na akciji; PJ-41 16516 i
+  2411; PJ-8B 1113 i 65.
 - **Eurospin:** jedan dnevni ZIP, ime je predvidivo (`cjenik_06.10.2026-7.30.zip`). Cijene i
   asortiman su istovjetni u svim prodavaonicama, pa se ista akcija spaja u jedan redak.
+  **3.12.2026. eurospin.hr preusmjerava na eurospin.com** (2.12. stara adresa još radi). Stara
+  putanja `/wp-content/themes/eurospin/documenti-prezzi/` vodi na 404. Popis je sad na
+  `https://www.eurospin.com/hr-hr/cjenik/` (22 ZIP-a, 11.11.-2.12., isti naziv), linkovi na
+  `/content/dam/eurospin/croatia/price-lists/`, ali 3.12. svi vraćaju 404 i u pregledniku -
+  kvar je na Eurospinovoj strani. `fetch.py` gađa novu putanju, pa Eurospin proradi sam kad
+  poprave.
 - **Plodine:** popis je na `/info-o-cijenama`; stara adresa `/cjenici` vraća 403 i s
   User-Agentom preglednika. Jedan dnevni ZIP sa svim prodavaonicama, šifra prodavaonice je treći
   element s kraja imena CSV-a. Cijene znaju biti pisane bez vodeće nule (`,75`).
