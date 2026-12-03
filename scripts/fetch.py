@@ -51,10 +51,14 @@ STORES_SALE = [
     {"id": "ktc-vg", "chain": "ktc", "name": "KTC Velika Gorica", "city": "Velika Gorica",
      "address": "Trg kralja Petra Krešimira IV 1", "ktc_branch": "RC VELIKA GORICA PJ-8B",
      "alarm": False},
+    # Od 3.12.2026. Eurospinovi ZIP-ovi na novom webu vraćaju 404 (vidi EUROSPIN). Pojavit će se
+    # sami kad Eurospin to popravi; uzbuna je dotad utišana (Vatra, 3.12.2026.) - vratiti je kad
+    # Eurospin opet prolazi.
     {"id": "eurospin-si", "chain": "eurospin", "name": "Eurospin Sisak", "city": "Sisak",
-     "address": "Zagrebačka 49G", "eurospin_code": "310012"},
+     "address": "Zagrebačka 49G", "eurospin_code": "310012", "alarm": False},
     {"id": "eurospin-vg", "chain": "eurospin", "name": "Eurospin Velika Gorica",
-     "city": "Velika Gorica", "address": "Ulica Juraja Dobrile 1C", "eurospin_code": "310006"},
+     "city": "Velika Gorica", "address": "Ulica Juraja Dobrile 1C", "eurospin_code": "310006",
+     "alarm": False},
     {"id": "lidl-si", "chain": "lidl", "name": "Lidl Sisak", "city": "Sisak",
      "address": "Zagrebačka 49f", "lidl_code": "114"},
     {"id": "lidl-vg", "chain": "lidl", "name": "Lidl Velika Gorica", "city": "Velika Gorica",

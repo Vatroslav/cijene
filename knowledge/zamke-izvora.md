@@ -101,7 +101,8 @@ mogu još dorađivati format.
   `https://www.eurospin.com/hr-hr/cjenik/` (22 ZIP-a, 11.11.-2.12., isti naziv), linkovi na
   `/content/dam/eurospin/croatia/price-lists/`, ali 3.12. svi vraćaju 404 i u pregledniku -
   kvar je na Eurospinovoj strani. `fetch.py` gađa novu putanju, pa Eurospin proradi sam kad
-  poprave.
+  poprave. Uzbuna za oba Eurospina je dotad utišana (`"alarm": False`, Vatra 3.12.) - maknuti
+  kad Eurospin opet prolazi.
 - **Plodine:** popis je na `/info-o-cijenama`; stara adresa `/cjenici` vraća 403 i s
   User-Agentom preglednika. Jedan dnevni ZIP sa svim prodavaonicama, šifra prodavaonice je treći
   element s kraja imena CSV-a. Cijene znaju biti pisane bez vodeće nule (`,75`).
