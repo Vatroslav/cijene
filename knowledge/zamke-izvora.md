@@ -1,6 +1,9 @@
 ---
 verified:
   - by: claude/opus-5.5
+    at: 2026-12-08T21:10:00+01:00
+    how: lidl.hr/c/cijene/s10073252 - 3126 CSV linkova, staro ime do 1.12., novo (OIB_Supermarket_240_..._20261208_0715.csv) od 2.12. za 115-116 prodavaonica dnevno; CSV VG 1.12. i 8.12. isto zaglavlje, UTF-8 s BOM-om; python scripts/fetch.py nakon popravka (5/5 glavna, 9/9 akcije, i oba Eurospina s cjenikom 8.12.); run 48135776483 (provjera pala na Lidl).
+  - by: claude/opus-5.5
     at: 2026-12-03T09:19:00+01:00
     how: ktc.hr/cjenici za PJ-41, PJ-73 i PJ-8B (prvi novi CSV 27.11., zadnji stari 26.11., uz roba i usluge datoteku); python scripts/fetch.py nakon popravka (5/5 glavna, 7/9 akcije - pala oba Eurospina); eurospin.hr 301 na eurospin.com, ZIP-ovi s eurospin.com/hr-hr/cjenik/ vraćaju 404 i curlom i fetchom u pregledniku; run 47062500961 (provjera pala na KTC Sisak).
   - by: claude/opus-5.5
@@ -9,7 +12,7 @@ verified:
   - by: claude/opus-5.5
     at: 2026-11-25T19:12:00+01:00
     how: python scripts/fetch.py nakon popravka Spara i Plodina (5/5 glavna, 9/9 akcije); Spar CSV 87076 i Interspar 8728 od 25.11. (stupac akcije DA/NE, 2258 i 5511 DA, svi s popunjenim MPC-om); Plodine ZIP 25.11. prodavaonica 140 (bazna cijena = sidrena cijena iz ZIP-a 22.11. na svih 38780 zajedničkih šifri; ZIP 23.11. još sa sidrenom); run 45665214312 (provjera pala na Plodine). Konzum, Lidl, Žabac, KTC i Eurospin prolaze 25.11.
-stale_after: 2026-12-10T00:00:00+01:00
+stale_after: 2026-12-15T00:00:00+01:00
 ---
 
 # Zamke izvora cjenika
@@ -69,6 +72,12 @@ mogu još dorađivati format.
   `barkod_robe` u svim recima 20.11.) i `bazna_cijena_robe` (tekst "MPC na 2.5.2025: 1,99€",
   bivša `sidrena_cijena`). CSV je sad odvojen točka-zarezom, decimale su sa zarezom. Parser
   prihvaća stare i nove nazive.
+  **Od 2.12.2026. novo ime datoteke** (zaglavlje i sadržaj isti kao 1.12.):
+  `66089976432_Supermarket_240_Ulica kneza Ljudevita Posavskog_55_10410_Velika Gorica_cjenik robe_1_20261208_0715.csv`
+  - Lidlov OIB naprijed, `_` umjesto razmaka iza "Supermarket", datum `YYYYMMDD`. Zadnji CSV
+  starog imena je od 1.12. Skripta je do 7.12. tiho vukla taj CSV, a 8.12. je ispao iz prozora
+  od 7 dana i `provjera` je pala (run 48135776483). `lidl_name_date` u `fetch.py` prihvaća oba
+  oblika. CSV-ovi od 1.12. i 8.12. su UTF-8 s BOM-om, ne cp1250.
 - Kategorije ima još samo Žabac (22 uže). Konzum i Lidl ih ne objavljuju od 17.11.2026., a
   Spar od 25.11. (do tada svi po 6 grubih).
 
@@ -101,8 +110,8 @@ mogu još dorađivati format.
   `https://www.eurospin.com/hr-hr/cjenik/` (22 ZIP-a, 11.11.-2.12., isti naziv), linkovi na
   `/content/dam/eurospin/croatia/price-lists/`, ali 3.12. svi vraćaju 404 i u pregledniku -
   kvar je na Eurospinovoj strani. `fetch.py` gađa novu putanju, pa Eurospin proradi sam kad
-  poprave. Uzbuna za oba Eurospina je dotad utišana (`"alarm": False`, Vatra 3.12.) - maknuti
-  kad Eurospin opet prolazi.
+  poprave. Uzbuna za oba Eurospina bila je utišana od 3.12. (Vatra); 8.12. oba prolaze s ZIP-om
+  od 8.12., pa je uzbuna vraćena.
 - **Plodine:** popis je na `/info-o-cijenama`; stara adresa `/cjenici` vraća 403 i s
   User-Agentom preglednika. Jedan dnevni ZIP sa svim prodavaonicama, šifra prodavaonice je treći
   element s kraja imena CSV-a. Cijene znaju biti pisane bez vodeće nule (`,75`).

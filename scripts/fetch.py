@@ -51,14 +51,10 @@ STORES_SALE = [
     {"id": "ktc-vg", "chain": "ktc", "name": "KTC Velika Gorica", "city": "Velika Gorica",
      "address": "Trg kralja Petra Krešimira IV 1", "ktc_branch": "RC VELIKA GORICA PJ-8B",
      "alarm": False},
-    # Od 3.12.2026. Eurospinovi ZIP-ovi na novom webu vraćaju 404 (vidi EUROSPIN). Pojavit će se
-    # sami kad Eurospin to popravi; uzbuna je dotad utišana (Vatra, 3.12.2026.) - vratiti je kad
-    # Eurospin opet prolazi.
     {"id": "eurospin-si", "chain": "eurospin", "name": "Eurospin Sisak", "city": "Sisak",
-     "address": "Zagrebačka 49G", "eurospin_code": "310012", "alarm": False},
+     "address": "Zagrebačka 49G", "eurospin_code": "310012"},
     {"id": "eurospin-vg", "chain": "eurospin", "name": "Eurospin Velika Gorica",
-     "city": "Velika Gorica", "address": "Ulica Juraja Dobrile 1C", "eurospin_code": "310006",
-     "alarm": False},
+     "city": "Velika Gorica", "address": "Ulica Juraja Dobrile 1C", "eurospin_code": "310006"},
     {"id": "lidl-si", "chain": "lidl", "name": "Lidl Sisak", "city": "Sisak",
      "address": "Zagrebačka 49f", "lidl_code": "114"},
     {"id": "lidl-vg", "chain": "lidl", "name": "Lidl Velika Gorica", "city": "Velika Gorica",
@@ -289,19 +285,33 @@ def csv_from_zip(raw: bytes, match):
     return None
 
 
+def lidl_name_date(name: str, code: str):
+    """Datum iz imena Lidlovog CSV-a ako je to cjenik prodavaonice code, inače None.
+    Do 1.12.2026.: "Supermarket 240_..._1_01.12.2026_7.15h.csv".
+    Od 2.12.2026.: "66089976432_Supermarket_240_..._cjenik robe_1_20261208_0715.csv"."""
+    if not re.match(rf"(?:\d+_)?Supermarket[ _]{code}_", name):
+        return None
+    m = re.search(r"_(\d{2})\.(\d{2})\.(\d{4})_", name)
+    if m:
+        return dt.date(int(m[3]), int(m[2]), int(m[1]))
+    m = re.search(r"_(20\d{2})(\d{2})(\d{2})_\d{4}\.csv$", name)
+    if m:
+        return dt.date(int(m[1]), int(m[2]), int(m[3]))
+    return None
+
+
 def fetch_lidl(store):
     """Jedna stranica nabraja CSV svake prodavaonice za zadnjih tridesetak dana, datum je u
-    imenu ("Supermarket 240_..._06.10.2026_7.15h.csv"). Do 22.9.2026. bio je jedan dnevni ZIP
+    imenu (oba oblika imena u lidl_name_date). Do 22.9.2026. bio je jedan dnevni ZIP
     na tvrtka.lidl.hr."""
     page_html = get_cached(LIDL_INDEX).decode("utf-8", "replace")
-    prefix = f"Supermarket {store['lidl_code']}_"
     files = {}
     for href in re.findall(r'href="(/[^"]+\.csv)"', page_html):
         href = html.unescape(href)
         name = urllib.parse.unquote(href).rsplit("/", 1)[-1]
-        m = re.search(r"_(\d{2})\.(\d{2})\.(\d{4})_", name)
-        if name.startswith(prefix) and m:
-            files.setdefault(dt.date(int(m[3]), int(m[2]), int(m[1])), []).append(href)
+        d = lidl_name_date(name, store["lidl_code"])
+        if d:
+            files.setdefault(d, []).append(href)
     for d in days():
         for href in sorted(files.get(d, []), reverse=True):
             # imena imaju razmake i dijakritiku; quote ne dira već kodirane znakove ("%")
