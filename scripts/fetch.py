@@ -235,8 +235,9 @@ def konzum_url(store, d):
             else:
                 # od 26.11.2026.: izravan link na CloudFront, naziv datoteke je kraj putanje
                 title, url = href.rsplit("/", 1)[1], href
-            parts = urllib.parse.unquote_plus(title).split(",")
-            if len(parts) > 2 and parts[2].strip() == store["konzum_code"]:
+            # Šifra je zasebno polje: "...,0208,120118,..." ili od 9.12.2026. s oznakom formata,
+            # "...,SUPER-0208,ROBA,...". Položaj polja nije stalan (adresa zna imati zarez).
+            if re.search(rf",(?:[A-Z]+-)?{store['konzum_code']},", urllib.parse.unquote_plus(title)):
                 return url
     return None
 
