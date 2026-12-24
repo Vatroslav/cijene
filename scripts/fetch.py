@@ -375,8 +375,11 @@ PLODINE_INDEX = "https://www.plodine.hr/info-o-cijenama"
 
 
 def plodine_store_code(name: str) -> str:
-    """Ime je SUPERMARKET_<adresa>_<pbr>_<grad>_<šifra>_<broj>_<vrijeme>.csv"""
+    """Do 17.12.2026.: SUPERMARKET_<adresa>_<pbr>_<grad>_<šifra>_<broj>_<vrijeme>.csv
+    Od 18.12.2026.: <OIB>_SUPERMARKET_<adresa>_<pbr>_<grad>_<šifra>_ROBA_<broj>_<datum>_<vrijeme>.csv"""
     parts = name.removesuffix(".csv").split("_")
+    if "ROBA" in parts[1:]:
+        return parts[parts.index("ROBA", 1) - 1]
     return parts[-3] if len(parts) > 3 else ""
 
 

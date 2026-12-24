@@ -1,5 +1,8 @@
 ---
 verified:
+  - by: claude/opus-5.6
+    at: 2026-12-24T22:15:48+01:00
+    how: plodine.hr/info-o-cijenama (ZIP za svaki dan 25.11.-24.12.); ZIP-ovi od 17., 18. i 24.12. - staro ime CSV-a 17.12., novo od 18.12., 24.12. na svih 162 datoteka; python scripts/fetch.py nakon popravka (5/5 glavna, 9/9 akcije, sve s cjenikom 24.12.); run 51638213817 (provjera pala na Plodine).
   - by: claude/opus-5.5
     at: 2026-12-15T10:00:00+01:00
     how: konzum.hr/cjenici?date= za 6.-15.12. (svih 12 stranica po danu) - staro ime datoteke do 8.12., novo od 9.12. na svim linkovima; CSV 0208 od 8., 9. i 15.12.; python scripts/fetch.py nakon popravka (5/5 glavna, 9/9 akcije, sve s cjenikom 15.12.); Konzum 34024 artikla, 5528 na akciji (8.12. 34437 i 5157); run 49501099033 (provjera pala na Konzum).
@@ -15,7 +18,7 @@ verified:
   - by: claude/opus-5.5
     at: 2026-11-25T19:12:00+01:00
     how: python scripts/fetch.py nakon popravka Spara i Plodina (5/5 glavna, 9/9 akcije); Spar CSV 87076 i Interspar 8728 od 25.11. (stupac akcije DA/NE, 2258 i 5511 DA, svi s popunjenim MPC-om); Plodine ZIP 25.11. prodavaonica 140 (bazna cijena = sidrena cijena iz ZIP-a 22.11. na svih 38780 zajedničkih šifri; ZIP 23.11. još sa sidrenom); run 45665214312 (provjera pala na Plodine). Konzum, Lidl, Žabac, KTC i Eurospin prolaze 25.11.
-stale_after: 2026-12-22T00:00:00+01:00
+stale_after: 2026-12-31T00:00:00+01:00
 ---
 
 # Zamke izvora cjenika
@@ -139,5 +142,13 @@ mogu još dorađivati format.
   sidrenoj iz ZIP-a od 22.11. na svih 38780 zajedničkih šifri; ZIP od 23.11. još ima staro
   ime). Parser prihvaća oba naziva. Cjenik od 25.11. ima i stupac `neto kolicina` ("1 L",
   "0,500 L"); parser ga ne koristi, pakiranje i dalje čita iz imena.
+  **Od 18.12.2026. novo ime CSV-a u ZIP-u** (ime ZIP-a je isto):
+  `92510683607_SUPERMARKET_ULICA_KNEZA_LJUDEVITA_POSAVSKOG_47_10410_VELIKA_GORICA_140_ROBA_582_20261218_0335.csv`
+  - OIB naprijed, šifra prodavaonice je odmah ispred `ROBA`, a datum je `YYYYMMDD`. U zaglavlju je
+  drugi redoslijed stupaca i novi `EAN barkod`; barkodovi su sad u njemu, a `Barkod` je prazan
+  (24.12. kod svih dostupnih artikala u VG). Stranica s akcijama barkod ne koristi, pa ga parser i
+  dalje čita iz `Barkod`. Skripta je do 23.12. tiho vukla cjenik od 17.12., a 24.12. je ispao iz
+  prozora od 7 dana i `provjera` je pala (run 51638213817) - isti slijed kao Lidl 8.12. i Konzum
+  15.12.
 - **Žabac** nema stupac akcijske cijene jer je outlet - cijeli asortiman je sniženi. Zato na
   stranici ide sa svim artiklima i napomenom; sortiranje po popustu ga gura ispod pravih akcija.
