@@ -1,6 +1,9 @@
 ---
 verified:
   - by: claude/opus-5.6
+    at: 2026-12-27T18:59:00+01:00
+    how: samo KTC - ktc.hr/cjenici s PC-a u Hrvatskoj 200 (Cloudflare čvor ZAG, bez predmemorije) i fetch_ktc za PJ-41, PJ-73 i PJ-8B preuzima CSV od 27.12.; check-host.net s 15 lokacija izvan Hrvatske - 12 puta 522, 3 puta istek veze; runovi 52117905464, 52145013358 i 52148142129 (522 za sve tri poslovnice).
+  - by: claude/opus-5.6
     at: 2026-12-24T22:15:48+01:00
     how: plodine.hr/info-o-cijenama (ZIP za svaki dan 25.11.-24.12.); ZIP-ovi od 17., 18. i 24.12. - staro ime CSV-a 17.12., novo od 18.12., 24.12. na svih 162 datoteka; python scripts/fetch.py nakon popravka (5/5 glavna, 9/9 akcije, sve s cjenikom 24.12.); run 51638213817 (provjera pala na Plodine).
   - by: claude/opus-5.5
@@ -117,6 +120,10 @@ mogu još dorađivati format.
   artikl 26.11. i 3.12. 2,39). Cijene iznad 1000 imaju zarez tisućica (`1,099.00`), barkod je
   u apostrofima (`'3870547043238`). 3.12.: PJ-73 10868 artikala, 2003 na akciji; PJ-41 16516 i
   2411; PJ-8B 1113 i 65.
+  **27.12.2026. ktc.hr odgovara iz Hrvatske, a izvana ne** (HTTP 522: Cloudflare ne dobije vezu s
+  KTC-ovim serverom), pa ga ne može dohvatiti ni GitHub Actions. Zadnji run koji je prošao je od
+  26.12. (16:55 UTC). Format cjenika je isti i parser nije uzrok. Nije poznato je li to kvar ili
+  namjerna blokada stranog prometa. Kod 522 prvo usporediti dohvat s PC-a i iz inozemstva.
 - **Eurospin:** jedan dnevni ZIP, ime je predvidivo (`cjenik_06.10.2026-7.30.zip`). Cijene i
   asortiman su istovjetni u svim prodavaonicama, pa se ista akcija spaja u jedan redak.
   **3.12.2026. eurospin.hr preusmjerava na eurospin.com** (2.12. stara adresa još radi). Stara
