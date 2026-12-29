@@ -1,6 +1,9 @@
 ---
 verified:
   - by: claude/opus-5.6
+    at: 2026-12-29T10:39:00+01:00
+    how: samo KTC - runovi 52343320826 i 52390790506 (28.12.) prošli za sve tri poslovnice s cjenikom od 28.12.; check-host.net na ktc.hr/cjenici s 15 lokacija izvan Hrvatske 29.12. - svih 15 vraća 200; s PC-a 200.
+  - by: claude/opus-5.6
     at: 2026-12-27T18:59:00+01:00
     how: samo KTC - ktc.hr/cjenici s PC-a u Hrvatskoj 200 (Cloudflare čvor ZAG, bez predmemorije) i fetch_ktc za PJ-41, PJ-73 i PJ-8B preuzima CSV od 27.12.; check-host.net s 15 lokacija izvan Hrvatske - 12 puta 522, 3 puta istek veze; runovi 52117905464, 52145013358 i 52148142129 (522 za sve tri poslovnice).
   - by: claude/opus-5.6
@@ -124,6 +127,10 @@ mogu još dorađivati format.
   KTC-ovim serverom), pa ga ne može dohvatiti ni GitHub Actions. Zadnji run koji je prošao je od
   26.12. (16:55 UTC). Format cjenika je isti i parser nije uzrok. Nije poznato je li to kvar ili
   namjerna blokada stranog prometa. Kod 522 prvo usporediti dohvat s PC-a i iz inozemstva.
+  **28.12. KTC opet prolazi** bez izmjene na našoj strani: oba runa (17:04 i 21:37 UTC) dohvatila su
+  sve tri poslovnice s cjenikom od 28.12., a 29.12. ktc.hr odgovara sa svih 15 provjerenih lokacija
+  izvan Hrvatske. Prekid je zahvatio sva tri runa 27.12.; uzrok nije poznat. Dohvat s PC-a nije
+  uveden - razmotriti ga ako se prekid ponovi.
 - **Eurospin:** jedan dnevni ZIP, ime je predvidivo (`cjenik_06.10.2026-7.30.zip`). Cijene i
   asortiman su istovjetni u svim prodavaonicama, pa se ista akcija spaja u jedan redak.
   **3.12.2026. eurospin.hr preusmjerava na eurospin.com** (2.12. stara adresa još radi). Stara
